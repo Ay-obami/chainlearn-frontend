@@ -45,9 +45,16 @@ export function useInterval(
       const result = callbackRef.current();
       if (result instanceof Promise) {
         pendingRef.current = true;
-        result.finally(() => {
-          pendingRef.current = false;
-        });
+        // Handle both outcomes directly so rejected callbacks are consumed
+        // and the pending lock is always released.
+        void result.then(
+          () => {
+            pendingRef.current = false;
+          },
+          () => {
+            pendingRef.current = false;
+          }
+        );
       }
     };
 
