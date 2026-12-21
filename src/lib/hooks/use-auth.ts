@@ -183,6 +183,7 @@ export function useAuth() {
         setWalletError(walletErr);
         setError(walletErr.message);
       }
+      setConnectionStage("idle");
       throw err;
     } finally {
       setIsConnecting(false);

@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/use-auth";
+import { useRequireAuth } from "@/lib/hooks/use-require-auth";
+import { Loader2 } from "lucide-react";
+import { ProfileForm } from "./profile-form";
+import { SessionManager } from "./session-manager";
+import { WalletInfo } from "./wallet-info";
 import { useSessions } from "@/lib/hooks/use-sessions";
 import { useToastContext } from "@/components/shared/toast";
 import { getProfile, updateProfile, uploadAvatar } from "@/lib/api/auth";
@@ -45,8 +50,43 @@ const PACE_OPTIONS = [
 
 export default function SettingsPage() {
   const { jwt, isAuthenticated, walletAddress } = useAuth();
+  const { ready } = useRequireAuth();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+      {loading ? (
+        <div
+          className="py-16 text-center"
+          role="status"
+          aria-label="Loading settings"
+        >
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-gray-400" />
+        </div>
+      ) : (
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Profile & Security Settings
+          </h1>
+          <p className="text-gray-500 mt-1 dark:text-gray-400">
+            Manage your learning profile, active sessions, and preferences.
+          </p>
+        </div>
+      )}
+      {isAuthenticated && jwt && (
+        <>
+          <ProfileForm
+            jwt={jwt}
+            walletAddress={walletAddress}
+            walletInfo={
+              walletAddress ? <WalletInfo address={walletAddress} /> : null
+            }
+            onLoadingChange={setLoading}
+          />
+          <SessionManager hidden={loading} />
+        </>
+      )}
   const [saving, setSaving] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
@@ -61,6 +101,7 @@ export default function SettingsPage() {
   const { addToast } = useToastContext();
 
   useEffect(() => {
+    if (!ready) return;
     if (!isAuthenticated || !jwt) {
       router.push("/connect");
       return;
@@ -80,7 +121,7 @@ export default function SettingsPage() {
         addToast("Failed to load profile", "error");
       })
       .finally(() => setLoading(false));
-  }, [jwt, isAuthenticated, router, addToast]);
+  }, [ready, jwt, isAuthenticated, router, addToast]);
 
   const handleSave = async () => {
     if (!jwt) return;

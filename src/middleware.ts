@@ -66,6 +66,7 @@ function isSafeRedirectPath(redirect: string | null): redirect is string {
   return true;
 }
 
+/** Validate JWT structure and expiry; signature verification remains server-side. */
 /**
  * Decode JWT payload and check expiry (#495).
  * Uses atob() for base64 decoding — works in Edge runtime.
