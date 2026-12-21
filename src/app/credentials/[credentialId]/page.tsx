@@ -39,6 +39,7 @@ export default function CredentialDetailPage({
   const { verification, loading: verificationLoading } =
     useVerifyCredential(credentialId);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   const verificationUrl =
     typeof window !== "undefined"
@@ -46,6 +47,7 @@ export default function CredentialDetailPage({
       : "";
 
   const copyAddress = async (address: string) => {
+    setCopyError(null);
     try {
       await navigator.clipboard.writeText(address);
       setCopied(true);
@@ -62,6 +64,12 @@ export default function CredentialDetailPage({
         document.body.removeChild(textArea);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
+      } catch (fallbackError) {
+        setCopyError(
+          "Copy failed. Please copy manually: " + truncateAddress(address, 8)
+        );
+        setTimeout(() => setCopyError(null), 4000);
+      }
       } catch {}
     }
   };
@@ -219,6 +227,12 @@ export default function CredentialDetailPage({
               </button>
             </div>
           </div>
+
+          {copyError && (
+            <div className="rounded-lg bg-yellow-50 border border-yellow-200 p-3">
+              <p className="text-xs text-yellow-700">{copyError}</p>
+            </div>
+          )}
 
           {/* On-chain Verification */}
           <div
